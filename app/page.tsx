@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, ShoppingBag, Tags, ArrowRight, CheckCircle2, Layers, Cpu, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Tags, ArrowRight, CheckCircle2, Layers, ShieldCheck } from "lucide-react";
 
 export default function HomePage() {
   return (
