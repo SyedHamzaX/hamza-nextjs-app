@@ -2,77 +2,54 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gamepad2, Flame, Layers, BarChart3, Sparkles } from "lucide-react";
+import { Package, BarChart3, Layers, Home } from "lucide-react";
 
 const NAV_ITEMS = [
-  { name: "Explore", href: "/", icon: Sparkles },
-  { name: "Games Catalog", href: "/products", icon: Gamepad2 },
-  { name: "Genres", href: "/categories", icon: Layers },
-  { name: "Command Center", href: "/dashboard", icon: BarChart3 },
+  { name: "Home", href: "/", icon: Home },
+  { name: "Dashboard", href: "/dashboard", icon: BarChart3 },
+  { name: "Products", href: "/products", icon: Package },
+  { name: "Categories", href: "/categories", icon: Layers },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-800/80 bg-[#090b10]/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand / Logo */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-rose-600 via-purple-600 to-indigo-600 p-[1px] shadow-lg shadow-rose-500/20 group-hover:shadow-rose-500/40 transition-all duration-300">
-            <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#090b10]">
-              <Flame className="h-5 w-5 text-rose-500 group-hover:scale-110 group-hover:text-rose-400 transition-all" />
-            </div>
+    <header className="sticky top-0 z-50 w-full border-b border-slate-800/60 bg-[#0a0c14]/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white group-hover:bg-indigo-500 transition-colors">
+            <Package className="h-4 w-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-base font-extrabold tracking-tight text-white group-hover:text-rose-400 transition-colors">
-                SYED HAMZA HASAN
-              </span>
-              <span className="rounded bg-rose-500/20 px-1.5 py-0.2 text-[10px] font-bold text-rose-400 uppercase tracking-widest border border-rose-500/30">
-                VAULT
-              </span>
-            </div>
-            <span className="text-xs text-slate-400 font-mono tracking-tight block">
-              Premium Gaming Station
-            </span>
-          </div>
+          <span className="text-sm font-bold tracking-tight text-white">
+            IMS
+          </span>
         </Link>
 
-        {/* Navigation Links */}
-        <nav className="flex items-center gap-1 sm:gap-2">
+        <nav className="flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
-
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isActive
-                    ? "bg-slate-800/90 text-rose-400 shadow-inner border border-rose-500/40"
-                    : "text-slate-300 hover:bg-slate-800/50 hover:text-white"
+                    ? "bg-slate-800 text-white"
+                    : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-200"
                 }`}
               >
-                <Icon
-                  className={`h-4 w-4 ${
-                    isActive ? "text-rose-400" : "text-slate-400 group-hover:text-slate-200"
-                  }`}
-                />
+                <Icon className="h-3.5 w-3.5" />
                 <span>{item.name}</span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Store Status Indicator */}
-        <div className="hidden md:flex items-center gap-3 pl-4 border-l border-slate-800">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-slate-300 border border-slate-800">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Store Online
-          </span>
-        </div>
+        <span className="hidden sm:block text-[11px] text-slate-500 font-mono">
+          Syed Hamza Hasan
+        </span>
       </div>
     </header>
   );
