@@ -1,147 +1,229 @@
-import { DollarSign, ShoppingBag, Users, TrendingUp, ArrowUpRight, Clock, CheckCircle } from "lucide-react";
+import { BarChart3, TrendingUp, Sparkles, Key, CheckCircle, CreditCard, Activity } from "lucide-react";
 
 export default function DashboardPage() {
   const metrics = [
     {
-      title: "Total Revenue",
-      value: "$48,250.00",
-      change: "+14.2%",
-      trend: "up",
-      icon: DollarSign,
-      color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400",
-    },
-    {
-      title: "Active Orders",
-      value: "142",
-      change: "+8.1%",
-      trend: "up",
-      icon: ShoppingBag,
-      color: "text-blue-600 bg-blue-50 dark:bg-blue-950/60 dark:text-blue-400",
-    },
-    {
-      title: "Total Customers",
-      value: "1,894",
-      change: "+18.7%",
-      trend: "up",
-      icon: Users,
-      color: "text-purple-600 bg-purple-50 dark:bg-purple-950/60 dark:text-purple-400",
-    },
-    {
-      title: "Fulfillment Rate",
-      value: "99.2%",
-      change: "+2.4%",
-      trend: "up",
+      title: "Gross Vault Sales",
+      value: "₨ 14,850,000",
+      change: "+28.4%",
+      subtext: "PKR Revenue this month",
       icon: TrendingUp,
-      color: "text-amber-600 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-400",
+      color: "text-emerald-400 bg-emerald-950/40 border-emerald-500/30",
+    },
+    {
+      title: "Pre-Orders (GTA VI)",
+      value: "1,420 Keys",
+      change: "+52.1%",
+      subtext: "Day-1 Leonida deliveries",
+      icon: Sparkles,
+      color: "text-pink-400 bg-pink-950/40 border-pink-500/30",
+    },
+    {
+      title: "Instant Keys Delivered",
+      value: "6,845 Units",
+      change: "+19.5%",
+      subtext: "BO2, Valorant & Rob Run",
+      icon: Key,
+      color: "text-amber-400 bg-amber-950/40 border-amber-500/30",
+    },
+    {
+      title: "CDN Server Latency",
+      value: "9ms Latency",
+      change: "99.98%",
+      subtext: "Karachi & Lahore edge nodes",
+      icon: Activity,
+      color: "text-cyan-400 bg-cyan-950/40 border-cyan-500/30",
     },
   ];
 
   const recentOrders = [
-    { id: "ORD-9401", customer: "Sophia Taylor", product: "Wireless Noise-Canceling Headphones", amount: "$249.00", status: "Delivered" },
-    { id: "ORD-9402", customer: "Marcus Vance", product: "Ultra-Wide Gaming Monitor 34\"", amount: "$699.99", status: "Processing" },
-    { id: "ORD-9403", customer: "Amina Khan", product: "Ergonomic Mechanical Keyboard", amount: "$159.50", status: "Shipped" },
-    { id: "ORD-9404", customer: "David Chen", product: "USB-C Multiport Dock Pro", amount: "$89.00", status: "Delivered" },
-    { id: "ORD-9405", customer: "Elena Rostova", product: "4K HDR Streaming Webcam", amount: "$129.99", status: "Processing" },
+    {
+      id: "KEY-PK-9821",
+      customer: "Hamza Tariq",
+      city: "Karachi",
+      game: "Grand Theft Auto VI",
+      edition: "Vice City Special Edition",
+      payment: "Nayapay",
+      amount: "₨ 19,500",
+      status: "Pre-Order Reserved",
+      statusColor: "bg-pink-500/20 text-pink-300 border-pink-500/30",
+    },
+    {
+      id: "KEY-PK-9822",
+      customer: "Daniyal Ahmed",
+      city: "Lahore",
+      game: "Call of Duty: Black Ops II",
+      edition: "Hardened Vault Edition",
+      payment: "Sadapay",
+      amount: "₨ 6,800",
+      status: "Key Dispatched",
+      statusColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+    },
+    {
+      id: "KEY-PK-9823",
+      customer: "Zainab Malik",
+      city: "Islamabad",
+      game: "Valorant: Champions Elite",
+      edition: "11,500 VP + Karambit",
+      payment: "JazzCash",
+      amount: "₨ 9,200",
+      status: "Key Dispatched",
+      statusColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+    },
+    {
+      id: "KEY-PK-9824",
+      customer: "Bilal Farooq",
+      city: "Rawalpindi",
+      game: "Rob Run: Neon Heist",
+      edition: "Deluxe Runner Pass",
+      payment: "EasyPaisa",
+      amount: "₨ 2,400",
+      status: "Key Dispatched",
+      statusColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+    },
+    {
+      id: "KEY-PK-9825",
+      customer: "Usman Raza",
+      city: "Faisalabad",
+      game: "Cyberpunk 2077: Phantom Liberty",
+      edition: "Complete Night City Bundle",
+      payment: "Bank Transfer",
+      amount: "₨ 11,900",
+      status: "Key Dispatched",
+      statusColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+    },
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200 pb-6 dark:border-zinc-800">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            Executive Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Welcome back, <strong className="font-semibold text-zinc-800 dark:text-zinc-200">Syed Hamza Hasan</strong>. Here is your store overview and live operational performance.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-zinc-500 flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
-            <Clock className="h-3.5 w-3.5 text-zinc-400" />
-            Last synced: Just now
-          </span>
-        </div>
-      </div>
+    <div className="relative min-h-screen bg-[#080a0f] py-12 px-4 sm:px-6 lg:px-8">
+      {/* Background Ambience */}
+      <div className="absolute top-10 left-1/3 h-96 w-96 rounded-full bg-emerald-600/10 blur-[130px] pointer-events-none" />
 
-      {/* KPI Metrics */}
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {metrics.map((m) => {
-          const Icon = m.icon;
-          return (
-            <div
-              key={m.title}
-              className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                  {m.title}
-                </span>
-                <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${m.color}`}>
-                  <Icon className="h-5 w-5" />
-                </div>
-              </div>
-              <div className="mt-4 flex items-baseline justify-between">
-                <div className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{m.value}</div>
-                <div className="flex items-center gap-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                  {m.change}
-                </div>
-              </div>
+      <div className="relative mx-auto max-w-7xl">
+        {/* Header */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-slate-800/80 pb-8">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-400 border border-emerald-500/20 mb-3">
+              <BarChart3 className="h-3.5 w-3.5 text-emerald-400" />
+              Live Operations & Key Dispatch Telemetry
             </div>
-          );
-        })}
-      </div>
+            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+              Command Center
+            </h1>
+            <p className="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl">
+              Operator: <strong className="text-slate-200">Syed Hamza Hasan</strong>. Real-time Pakistani gamer metrics, pre-order reserves, and digital fulfillment logs in PKR (₨).
+            </p>
+          </div>
 
-      {/* Orders Table */}
-      <div className="mt-10 rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="border-b border-zinc-200 px-6 py-4 dark:border-zinc-800 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-            Recent Orders
-          </h2>
-          <span className="text-xs text-blue-600 dark:text-blue-400 font-medium hover:underline cursor-pointer">
-            View all orders
-          </span>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-2 text-xs font-semibold text-slate-300 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+              Live Gateway Active
+            </div>
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50/75 text-xs uppercase text-zinc-500 dark:bg-zinc-950/50 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
-              <tr>
-                <th className="px-6 py-3 font-semibold">Order ID</th>
-                <th className="px-6 py-3 font-semibold">Customer</th>
-                <th className="px-6 py-3 font-semibold">Product</th>
-                <th className="px-6 py-3 font-semibold">Amount</th>
-                <th className="px-6 py-3 font-semibold">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {recentOrders.map((order) => (
-                <tr key={order.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40 transition-colors">
-                  <td className="px-6 py-4 font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100">
-                    {order.id}
-                  </td>
-                  <td className="px-6 py-4 text-zinc-800 dark:text-zinc-200">{order.customer}</td>
-                  <td className="px-6 py-4 text-zinc-600 dark:text-zinc-400">{order.product}</td>
-                  <td className="px-6 py-4 font-medium text-zinc-900 dark:text-zinc-100">{order.amount}</td>
-                  <td className="px-6 py-4">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        order.status === "Delivered"
-                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                          : order.status === "Shipped"
-                          ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400"
-                          : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400"
-                      }`}
-                    >
-                      {order.status === "Delivered" && <CheckCircle className="h-3 w-3" />}
-                      {order.status}
-                    </span>
-                  </td>
+        {/* Metrics Grid */}
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {metrics.map((m) => {
+            const Icon = m.icon;
+            return (
+              <div
+                key={m.title}
+                className="group relative overflow-hidden rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 backdrop-blur-xl transition-all hover:border-slate-700 hover:shadow-xl"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                    {m.title}
+                  </span>
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${m.color}`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    {m.value}
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-xs">
+                    <span className="text-slate-400 font-medium">{m.subtext}</span>
+                    <span className="font-bold text-emerald-400">{m.change}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Recent Digital Orders Table */}
+        <div className="mt-10 overflow-hidden rounded-3xl border border-slate-800/80 bg-slate-950/70 shadow-2xl backdrop-blur-xl">
+          <div className="border-b border-slate-800/80 px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <span>Recent Key Deliveries & Pre-Orders</span>
+                <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-xs text-rose-300 border border-rose-500/30">
+                  Live Feed
+                </span>
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Pakistan region orders processed through localized gateways (JazzCash, Sadapay, Nayapay).
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer">
+              Download Audit Report →
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-900/60 text-xs uppercase text-slate-400 border-b border-slate-800/80">
+                <tr>
+                  <th className="px-6 py-3.5 font-bold">Key Order ID</th>
+                  <th className="px-6 py-3.5 font-bold">Customer</th>
+                  <th className="px-6 py-3.5 font-bold">Game Title</th>
+                  <th className="px-6 py-3.5 font-bold">Payment Method</th>
+                  <th className="px-6 py-3.5 font-bold">Amount (PKR)</th>
+                  <th className="px-6 py-3.5 font-bold">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {recentOrders.map((order) => (
+                  <tr key={order.id} className="hover:bg-slate-900/40 transition-colors">
+                    <td className="px-6 py-4 font-mono text-xs font-bold text-rose-400">
+                      {order.id}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="font-semibold text-white">{order.customer}</div>
+                      <div className="text-[11px] text-slate-500">{order.city}, Pakistan</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="font-medium text-slate-200">{order.game}</div>
+                      <div className="text-[11px] text-slate-400">{order.edition}</div>
+                    </td>
+                    <td className="px-6 py-4 text-xs font-semibold text-slate-300">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-1 border border-slate-800">
+                        <CreditCard className="h-3 w-3 text-slate-400" />
+                        {order.payment}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 font-black text-white text-base">
+                      {order.amount}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${order.statusColor}`}>
+                        {order.status === "Key Dispatched" ? (
+                          <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Sparkles className="h-3.5 w-3.5 text-pink-400" />
+                        )}
+                        {order.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
