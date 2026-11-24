@@ -6,7 +6,7 @@ export default function DashboardPage() {
       title: "Gross Vault Sales",
       value: "₨ 14,850,000",
       change: "+28.4%",
-      subtext: "PKR Revenue this month",
+      subtext: "Total volume this month",
       icon: TrendingUp,
       color: "text-emerald-400 bg-emerald-950/40 border-emerald-500/30",
     },
@@ -111,7 +111,7 @@ export default function DashboardPage() {
               Command Center
             </h1>
             <p className="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl">
-              Operator: <strong className="text-slate-200">Syed Hamza Hasan</strong>. Real-time Pakistani gamer metrics, pre-order reserves, and digital fulfillment logs in PKR (₨).
+              Operator: <strong className="text-slate-200">Syed Hamza Hasan</strong>. Real-time telemetry, pre-order reserves, and digital fulfillment logs.
             </p>
           </div>
 
@@ -166,7 +166,7 @@ export default function DashboardPage() {
                 </span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Pakistan region orders processed through localized gateways (JazzCash, Sadapay, Nayapay).
+                Direct orders processed through instant payment gateways (JazzCash, Sadapay, Nayapay).
               </p>
             </div>
             <span className="text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer">
@@ -182,7 +182,7 @@ export default function DashboardPage() {
                   <th className="px-6 py-3.5 font-bold">Customer</th>
                   <th className="px-6 py-3.5 font-bold">Game Title</th>
                   <th className="px-6 py-3.5 font-bold">Payment Method</th>
-                  <th className="px-6 py-3.5 font-bold">Amount (PKR)</th>
+                  <th className="px-6 py-3.5 font-bold">Amount</th>
                   <th className="px-6 py-3.5 font-bold">Status</th>
                 </tr>
               </thead>
@@ -194,7 +194,7 @@ export default function DashboardPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="font-semibold text-white">{order.customer}</div>
-                      <div className="text-[11px] text-slate-500">{order.city}, Pakistan</div>
+                      <div className="text-[11px] text-slate-500">{order.city}</div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="font-medium text-slate-200">{order.game}</div>

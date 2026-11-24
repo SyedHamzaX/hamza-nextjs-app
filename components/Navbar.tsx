@@ -66,12 +66,12 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* PKR Currency & Region Badge */}
-        <div className="hidden md:flex items-center gap-2.5 pl-4 border-l border-slate-800">
-          <div className="flex items-center gap-2 rounded-full bg-emerald-950/40 px-3 py-1 text-xs font-semibold text-emerald-400 border border-emerald-500/30 shadow-sm shadow-emerald-500/10">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>PKR (₨) Storefront</span>
-          </div>
+        {/* Store Status Indicator */}
+        <div className="hidden md:flex items-center gap-3 pl-4 border-l border-slate-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-slate-300 border border-slate-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            Store Online
+          </span>
         </div>
       </div>
     </header>

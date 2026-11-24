@@ -37,7 +37,7 @@ export default function RootLayout({
               </p>
             </div>
             <div className="flex items-center gap-4 text-xs font-medium text-slate-500">
-              <span className="text-emerald-400 font-mono">PKR Currency Mode (₨)</span>
+              <span className="text-slate-400">Next-Gen Gaming</span>
               <span>•</span>
               <span className="text-rose-400">Next.js 16</span>
               <span>•</span>

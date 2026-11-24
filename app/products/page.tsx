@@ -69,8 +69,8 @@ const GAMES: GameProduct[] = [
     accentColor: "from-red-600 via-rose-600 to-slate-900",
     borderGlow: "hover:border-red-500/80 hover:shadow-2xl hover:shadow-red-500/20",
     tagColor: "bg-red-500/20 text-red-300 border-red-500/40",
-    description: "Precision gunplay meets tactical agent abilities. Instant Pakistani region code for Riot Radianite & Champions Bundle.",
-    features: ["Instant VP Redeem Code", "Exclusive Knife Skin", "Regional Pakistani Server Ping"],
+    description: "Precision gunplay meets tactical agent abilities. Instant redeem code for Riot Radianite & Champions Bundle.",
+    features: ["Instant VP Redeem Code", "Exclusive Knife Skin", "Dedicated Low-Latency Servers"],
   },
   {
     id: "rob-run",
@@ -139,20 +139,20 @@ export default function ProductsPage() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-rose-500/10 px-3 py-1 text-xs font-bold text-rose-400 border border-rose-500/20 mb-3">
               <Flame className="h-3.5 w-3.5 text-rose-500" />
-              Verified Digital Game Keys (Pakistan Region)
+              Verified Digital Game Keys
             </div>
             <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
               Featured Game Catalog
             </h1>
             <p className="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl">
-              Curated by <strong className="text-slate-200">Syed Hamza Hasan</strong>. All prices in Pakistani Rupees (PKR) with guaranteed instant digital redemption.
+              Curated by <strong className="text-slate-200">Syed Hamza Hasan</strong>. Official digital game licenses with guaranteed instant delivery.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-2.5 text-xs font-semibold text-emerald-400 shadow-sm flex items-center gap-2">
+            <span className="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-300 shadow-sm flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              Prices in PKR (₨)
+              Instant Dispatch Active
             </span>
           </div>
         </div>
@@ -226,7 +226,7 @@ export default function ProductsPage() {
                 <div className="flex items-baseline justify-between mb-4">
                   <div>
                     <span className="text-[11px] font-semibold text-slate-400 uppercase block tracking-wider">
-                      Price in PKR
+                      Price
                     </span>
                     <div className="flex items-baseline gap-2">
                       <span className="text-2xl font-black text-white tracking-tight">
@@ -250,7 +250,7 @@ export default function ProductsPage() {
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-purple-600 py-3 text-xs font-bold text-white shadow-lg shadow-rose-600/30 hover:shadow-rose-600/50 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <ShoppingCart className="h-4 w-4" />
-                  {game.status === "Pre-Order" ? "Pre-Order Now (PKR)" : "Get Instant Key"}
+                  {game.status === "Pre-Order" ? "Pre-Order Now" : "Get Instant Key"}
                 </button>
               </div>
             </div>

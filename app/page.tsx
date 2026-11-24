@@ -60,9 +60,9 @@ export default function HomePage() {
           {/* Top Pill */}
           <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-1.5 text-xs font-bold text-rose-300 shadow-sm shadow-rose-500/20 mb-8">
             <Flame className="h-4 w-4 text-rose-400 animate-pulse" />
-            <span>Pakistan’s Premier Digital Gaming Vault</span>
+            <span>Digital Game Vault</span>
             <span className="text-slate-500">•</span>
-            <span className="text-emerald-400 font-mono">100% PKR Pricing (₨)</span>
+            <span>Instant Key Delivery</span>
           </div>
 
           {/* Main Title */}
@@ -75,7 +75,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mt-6 text-base sm:text-xl text-slate-300 leading-relaxed max-w-3xl mx-auto font-medium">
-            Lock in your pre-orders for <strong className="text-pink-400 font-semibold">Grand Theft Auto VI</strong>, dominate with <strong className="text-orange-400 font-semibold">Black Ops 2</strong>, rank up in <strong className="text-red-400 font-semibold">Valorant</strong>, and sprint through <strong className="text-emerald-400 font-semibold">Rob Run</strong>. Authentic keys with direct Pakistani payment gateways.
+            Lock in your pre-orders for <strong className="text-pink-400 font-semibold">Grand Theft Auto VI</strong>, dominate with <strong className="text-orange-400 font-semibold">Black Ops 2</strong>, rank up in <strong className="text-red-400 font-semibold">Valorant</strong>, and sprint through <strong className="text-emerald-400 font-semibold">Rob Run</strong>. Official keys with guaranteed day-one access.
           </p>
 
           {/* CTA Buttons */}
@@ -85,7 +85,7 @@ export default function HomePage() {
               className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-purple-600 px-8 py-4 text-sm font-extrabold text-white shadow-xl shadow-rose-600/30 hover:shadow-rose-600/50 hover:scale-105 active:scale-95 transition-all"
             >
               <Gamepad2 className="h-5 w-5" />
-              Explore All Games (PKR)
+              Explore All Games
               <ArrowRight className="h-4 w-4" />
             </Link>
 
@@ -101,12 +101,12 @@ export default function HomePage() {
           {/* Region Perks Banner */}
           <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 max-w-3xl mx-auto">
             <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3 text-center">
-              <span className="text-xs font-bold text-emerald-400 block font-mono">₨ PKR Localized</span>
-              <span className="text-[11px] text-slate-400">No Forex Charges</span>
+              <span className="text-xs font-bold text-emerald-400 block">Instant Codes</span>
+              <span className="text-[11px] text-slate-400">Under 60 Seconds</span>
             </div>
             <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3 text-center">
-              <span className="text-xs font-bold text-cyan-400 block">Instant Codes</span>
-              <span className="text-[11px] text-slate-400">Under 60 Seconds</span>
+              <span className="text-xs font-bold text-cyan-400 block">Global Activation</span>
+              <span className="text-[11px] text-slate-400">Direct Account Redeem</span>
             </div>
             <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3 text-center">
               <span className="text-xs font-bold text-pink-400 block">GTA VI Day 1</span>
