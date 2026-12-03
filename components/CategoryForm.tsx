@@ -1,118 +1,164 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { createCategory, updateCategory } from "@/actions/categories";
-import { X } from "lucide-react";
-
-interface CategoryData {
-  id?: number;
-  name: string;
-  description: string | null;
-}
+import { useState } from "react";
+import { Category, CategoryFormValues } from "@/types/inventory";
+import { Plus, Save, X } from "lucide-react";
 
 interface CategoryFormProps {
-  category?: CategoryData | null;
-  onClose: () => void;
+  editingCategory: Category | null;
+  existingNames: string[];
+  onSave: (values: CategoryFormValues) => void;
+  onCancelEdit: () => void;
 }
 
-export function CategoryForm({ category, onClose }: CategoryFormProps) {
-  const [isPending, startTransition] = useTransition();
+export function CategoryForm({
+  editingCategory,
+  existingNames,
+  onSave,
+  onCancelEdit,
+}: CategoryFormProps) {
+  const [name, setName] = useState(editingCategory?.name ?? "");
+  const [description, setDescription] = useState(
+    editingCategory?.description ?? ""
+  );
   const [error, setError] = useState("");
-  const isEditing = !!category?.id;
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
-    const form = new FormData(e.currentTarget);
+    const trimmedName = name.trim();
+    const trimmedDescription = description.trim();
 
-    const name = (form.get("name") as string).trim();
-    const description = (form.get("description") as string).trim() || undefined;
+    if (!trimmedName) {
+      setError("Category name is required.");
+      return;
+    }
 
-    if (!name) return setError("Category name is required.");
+    if (trimmedName.length < 2) {
+      setError("Category name must be at least 2 characters.");
+      return;
+    }
 
-    startTransition(async () => {
-      try {
-        if (isEditing && category?.id) {
-          await updateCategory(category.id, { name, description });
-        } else {
-          await createCategory({ name, description });
-        }
-        onClose();
-      } catch {
-        setError("Something went wrong. Please try again.");
-      }
+    const isDuplicate = existingNames.some(
+      (existing) =>
+        existing.toLowerCase() === trimmedName.toLowerCase() &&
+        existing.toLowerCase() !== editingCategory?.name.toLowerCase()
+    );
+
+    if (isDuplicate) {
+      setError("A category with this name already exists.");
+      return;
+    }
+
+    onSave({
+      name: trimmedName,
+      description: trimmedDescription || "General product category.",
     });
+
+    if (!editingCategory) {
+      setName("");
+      setDescription("");
+    }
+    setError("");
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-xl border border-slate-800 bg-[#0f1120] p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-semibold text-white">
-            {isEditing ? "Edit Category" : "Add Category"}
+    <div className="rounded-xl border border-slate-800 bg-[#121722] p-6 shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+        <div>
+          <h2 className="text-base font-bold text-white">
+            {editingCategory ? "Edit Category" : "Add New Category"}
           </h2>
+          <p className="text-xs text-slate-400 mt-0.5">
+            {editingCategory
+              ? `Updating "${editingCategory.name}"`
+              : "Create a category to organize your inventory items."}
+          </p>
+        </div>
+        {editingCategory && (
           <button
-            onClick={onClose}
+            type="button"
+            onClick={onCancelEdit}
+            aria-label="Cancel editing"
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
+        )}
+      </div>
+
+      {error && (
+        <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-400">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div>
+          <label
+            htmlFor="category-name"
+            className="block text-xs font-medium text-slate-300 mb-1.5"
+          >
+            Category Name <span className="text-rose-400">*</span>
+          </label>
+          <input
+            id="category-name"
+            type="text"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (error) setError("");
+            }}
+            placeholder="e.g., Smart Gadgets"
+            className="w-full rounded-lg border border-slate-700 bg-[#0b0e14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          />
         </div>
 
-        {error && (
-          <p className="mb-4 rounded-lg bg-red-500/10 border border-red-500/20 px-3 py-2 text-xs text-red-400">
-            {error}
-          </p>
-        )}
+        <div>
+          <label
+            htmlFor="category-description"
+            className="block text-xs font-medium text-slate-300 mb-1.5"
+          >
+            Description
+          </label>
+          <textarea
+            id="category-description"
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Describe what belongs in this category..."
+            className="w-full rounded-lg border border-slate-700 bg-[#0b0e14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+          />
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
-              Name
-            </label>
-            <input
-              name="name"
-              defaultValue={category?.name ?? ""}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              placeholder="Category name"
-            />
-          </div>
+        <div className="flex items-center gap-2 pt-1">
+          <button
+            type="submit"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+          >
+            {editingCategory ? (
+              <>
+                <Save className="h-4 w-4" />
+                Save Changes
+              </>
+            ) : (
+              <>
+                <Plus className="h-4 w-4" />
+                Add Category
+              </>
+            )}
+          </button>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
-              Description
-            </label>
-            <textarea
-              name="description"
-              defaultValue={category?.description ?? ""}
-              rows={3}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
-              placeholder="Optional description"
-            />
-          </div>
-
-          <div className="flex gap-2 pt-2">
+          {editingCategory && (
             <button
               type="button"
-              onClick={onClose}
-              className="flex-1 rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors"
+              onClick={onCancelEdit}
+              className="rounded-lg border border-slate-700 px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors cursor-pointer"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={isPending}
-              className="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition-colors"
-            >
-              {isPending
-                ? "Saving..."
-                : isEditing
-                ? "Update Category"
-                : "Add Category"}
-            </button>
-          </div>
-        </form>
-      </div>
+          )}
+        </div>
+      </form>
     </div>
   );
 }
