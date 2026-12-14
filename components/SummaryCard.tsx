@@ -8,20 +8,6 @@ interface SummaryCardProps {
   tone?: "blue" | "emerald" | "amber" | "rose";
 }
 
-const TONE_STYLES = {
-  blue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  rose: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-};
-
-const VALUE_STYLES = {
-  blue: "text-white",
-  emerald: "text-emerald-400",
-  amber: "text-amber-400",
-  rose: "text-rose-400",
-};
-
 export function SummaryCard({
   title,
   value,
@@ -29,25 +15,25 @@ export function SummaryCard({
   icon: Icon,
   tone = "blue",
 }: SummaryCardProps) {
+  const iconClass = {
+    blue: "bg-slate-100 text-slate-700",
+    emerald: "bg-emerald-50 text-emerald-700",
+    amber: "bg-amber-50 text-amber-700",
+    rose: "bg-red-50 text-red-700",
+  }[tone];
+
   return (
-    <div className="rounded-xl border border-slate-800/90 bg-[#121722] p-5 shadow-sm transition-colors hover:border-slate-700">
+    <div className="rounded-lg border border-slate-200 bg-white p-5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
           {title}
         </span>
-        <div
-          className={`flex h-9 w-9 items-center justify-center rounded-lg border ${TONE_STYLES[tone]}`}
-        >
-          <Icon className="h-4.5 w-4.5" />
+        <div className={`flex h-9 w-9 items-center justify-center rounded-md ${iconClass}`}>
+          <Icon className="h-4 w-4" />
         </div>
       </div>
-
-      <div className="mt-4">
-        <div className={`text-2xl sm:text-3xl font-bold tracking-tight ${VALUE_STYLES[tone]}`}>
-          {value}
-        </div>
-        <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
-      </div>
+      <p className="mt-4 text-3xl font-semibold text-slate-900">{value}</p>
+      <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
     </div>
   );
 }

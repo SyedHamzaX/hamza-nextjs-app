@@ -1,8 +1,11 @@
 export interface Category {
   id: string;
   name: string;
-  description: string;
   createdAt: string;
+}
+
+export interface CategoryWithCount extends Category {
+  productCount: number;
 }
 
 export interface Product {
@@ -15,6 +18,13 @@ export interface Product {
   createdAt: string;
 }
 
+export interface ProductWithCategory extends Product {
+  category: {
+    id: string;
+    name: string;
+  };
+}
+
 export interface ProductFormValues {
   name: string;
   description: string;
@@ -25,5 +35,10 @@ export interface ProductFormValues {
 
 export interface CategoryFormValues {
   name: string;
-  description: string;
+}
+
+export interface ActionResult<T = undefined> {
+  ok: boolean;
+  error?: string;
+  item?: T;
 }

@@ -4,11 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Package,
-  LayoutDashboard,
-  Tags,
   Home,
+  LayoutDashboard,
   Menu,
+  Package,
+  Tags,
   X,
 } from "lucide-react";
 
@@ -24,83 +24,73 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-[#0b0e14]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-15 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm group-hover:bg-blue-500 transition-colors">
-            <Package className="h-4.5 w-4.5" />
+    <header className="border-b border-slate-200 bg-white">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-900 text-white">
+            <Package className="h-4 w-4" />
           </div>
           <div className="leading-tight">
-            <span className="text-sm font-bold tracking-tight text-white block">
+            <span className="block text-sm font-semibold text-slate-900">
               IMS Portal
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-500">
               Syed Hamza Hasan
             </span>
           </div>
         </Link>
 
-        {/* Desktop Links */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
+
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors ${
+                className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
                   isActive
-                    ? "bg-slate-800 text-white border border-slate-700"
-                    : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100"
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
-                <Icon
-                  className={`h-3.5 w-3.5 ${
-                    isActive ? "text-blue-400" : "text-slate-400"
-                  }`}
-                />
-                <span>{item.name}</span>
+                <Icon className="h-4 w-4" />
+                {item.name}
               </Link>
             );
           })}
         </nav>
 
-        {/* Mobile Hamburger */}
         <button
           type="button"
           aria-label="Toggle navigation menu"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+          onClick={() => setMobileOpen((open) => !open)}
+          className="rounded-md border border-slate-300 p-2 text-slate-700 md:hidden"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
-        <nav className="md:hidden border-t border-slate-800 bg-[#0d1119] px-4 py-3 space-y-1">
+        <nav className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
+
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm ${
                   isActive
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100"
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:bg-slate-100"
                 }`}
               >
-                <Icon
-                  className={`h-4 w-4 ${
-                    isActive ? "text-blue-400" : "text-slate-400"
-                  }`}
-                />
-                <span>{item.name}</span>
+                <Icon className="h-4 w-4" />
+                {item.name}
               </Link>
             );
           })}

@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { Category, ProductFormValues } from "@/types/inventory";
+import { useActionState, useState } from "react";
+import { Category, Product, ProductFormValues } from "@/types/inventory";
 import { X } from "lucide-react";
 
 interface ProductFormProps {
   categories: Category[];
-  onAddProduct: (values: ProductFormValues) => void;
+  product?: Product | null;
+  submitAction: (values: ProductFormValues) => Promise<{
+    ok: boolean;
+    error?: string;
+  }>;
   onClose: () => void;
 }
 
@@ -18,268 +22,270 @@ interface FieldErrors {
   quantity?: string;
 }
 
+function initialErrors(): FieldErrors {
+  return {};
+}
+
 export function ProductForm({
   categories,
-  onAddProduct,
+  product,
+  submitAction,
   onClose,
 }: ProductFormProps) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
-  const [price, setPrice] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [name, setName] = useState(product?.name ?? "");
+  const [description, setDescription] = useState(product?.description ?? "");
+  const [categoryId, setCategoryId] = useState(
+    product?.categoryId ?? categories[0]?.id ?? ""
+  );
+  const [price, setPrice] = useState(product?.price.toString() ?? "");
+  const [quantity, setQuantity] = useState(product?.quantity.toString() ?? "");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>(initialErrors);
 
-  function validate(): ProductFormValues | null {
+  async function handleSubmit(
+    _previous: string,
+    formData: FormData
+  ): Promise<string> {
+    const values: ProductFormValues = {
+      name: String(formData.get("name") ?? ""),
+      description: String(formData.get("description") ?? ""),
+      categoryId: String(formData.get("categoryId") ?? ""),
+      price: Number(formData.get("price")),
+      quantity: Number(formData.get("quantity")),
+    };
+
     const nextErrors: FieldErrors = {};
-    const trimmedName = name.trim();
-    const trimmedDescription = description.trim();
-    const parsedPrice = Number(price);
-    const parsedQuantity = Number(quantity);
-
-    if (!trimmedName) {
-      nextErrors.name = "Product name is required.";
-    } else if (trimmedName.length < 2) {
-      nextErrors.name = "Product name must be at least 2 characters.";
+    if (values.name.trim().length < 2) {
+      nextErrors.name = "Use at least 2 characters.";
     }
-
-    if (!trimmedDescription) {
+    if (!values.description.trim()) {
       nextErrors.description = "Description is required.";
     }
-
-    if (!categoryId) {
-      nextErrors.categoryId = "Please select a category.";
+    if (!values.categoryId) {
+      nextErrors.categoryId = "Choose a category.";
+    }
+    if (!Number.isFinite(values.price) || values.price <= 0) {
+      nextErrors.price = "Enter a price above 0.";
+    }
+    if (!Number.isInteger(values.quantity) || values.quantity < 0) {
+      nextErrors.quantity = "Enter a whole number of 0 or more.";
     }
 
-    if (price.trim() === "" || Number.isNaN(parsedPrice) || parsedPrice <= 0) {
-      nextErrors.price = "Enter a valid price greater than 0.";
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      return "Check the highlighted fields.";
     }
 
-    if (
-      quantity.trim() === "" ||
-      Number.isNaN(parsedQuantity) ||
-      !Number.isInteger(parsedQuantity) ||
-      parsedQuantity < 0
-    ) {
-      nextErrors.quantity = "Enter a valid whole quantity (0 or greater).";
+    const result = await submitAction(values);
+    if (!result.ok) {
+      return result.error ?? "Could not save the product.";
     }
 
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return null;
-
-    return {
-      name: trimmedName,
-      description: trimmedDescription,
-      categoryId,
-      price: parsedPrice,
-      quantity: parsedQuantity,
-    };
-  }
-
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const validated = validate();
-    if (!validated) return;
-    onAddProduct(validated);
     onClose();
+    return "";
   }
+
+  const [serverError, formAction, pending] = useActionState(
+    handleSubmit,
+    ""
+  );
+
+  const isEditing = Boolean(product);
+  const titleId = isEditing ? "edit-product-title" : "add-product-title";
+
+  function clearField(field: keyof FieldErrors) {
+    if (fieldErrors[field]) {
+      setFieldErrors((previous) => ({ ...previous, [field]: undefined }));
+    }
+  }
+
+  const fieldClass = (hasError: boolean) =>
+    `w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-500 ${
+      hasError ? "border-red-500" : "border-slate-300"
+    }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="add-product-title"
-        className="w-full max-w-lg rounded-xl border border-slate-800 bg-[#121722] p-6 shadow-2xl"
+        aria-labelledby={titleId}
+        className="w-full max-w-lg rounded-lg border border-slate-300 bg-white p-6 shadow-xl"
       >
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+        <div className="mb-5 flex items-start justify-between border-b border-slate-200 pb-4">
           <div>
-            <h2 id="add-product-title" className="text-lg font-bold text-white">
-              Add New Product
+            <h2 id={titleId} className="text-lg font-semibold text-slate-900">
+              {isEditing ? "Edit product" : "Add product"}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Fill in the details below to add an item to your inventory.
+            <p className="mt-0.5 text-sm text-slate-500">
+              {isEditing
+                ? "Update the details below."
+                : "Fill in the details below."}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            aria-label="Close dialog"
+            className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {/* Product Name */}
+        <form action={formAction} noValidate className="space-y-4">
           <div>
-            <label
-              htmlFor="product-name"
-              className="block text-xs font-medium text-slate-300 mb-1.5"
-            >
-              Product Name <span className="text-rose-400">*</span>
+            <label htmlFor="product-name" className="mb-1 block text-sm text-slate-700">
+              Product name
             </label>
             <input
               id="product-name"
+              name="name"
               type="text"
               value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+              onChange={(event) => {
+                setName(event.target.value);
+                clearField("name");
               }}
-              placeholder="e.g., Dell UltraSharp 27 Monitor"
-              className={`w-full rounded-lg border bg-[#0b0e14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 ${
-                errors.name
-                  ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500"
-                  : "border-slate-700 focus:border-blue-500 focus:ring-blue-500"
-              }`}
+              placeholder="e.g. Dell UltraSharp 27 Monitor"
+              className={fieldClass(Boolean(fieldErrors.name))}
             />
-            {errors.name && (
-              <p className="mt-1 text-xs text-rose-400">{errors.name}</p>
+            {fieldErrors.name && (
+              <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>
             )}
           </div>
 
-          {/* Description */}
           <div>
-            <label
-              htmlFor="product-description"
-              className="block text-xs font-medium text-slate-300 mb-1.5"
-            >
-              Description <span className="text-rose-400">*</span>
+            <label htmlFor="product-description" className="mb-1 block text-sm text-slate-700">
+              Description
             </label>
             <textarea
               id="product-description"
+              name="description"
               rows={2}
               value={description}
-              onChange={(e) => {
-                setDescription(e.target.value);
-                if (errors.description)
-                  setErrors((prev) => ({ ...prev, description: undefined }));
+              onChange={(event) => {
+                setDescription(event.target.value);
+                clearField("description");
               }}
-              placeholder="Brief specifications or product notes..."
-              className={`w-full rounded-lg border bg-[#0b0e14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 resize-none ${
-                errors.description
-                  ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500"
-                  : "border-slate-700 focus:border-blue-500 focus:ring-blue-500"
-              }`}
+              placeholder="Short specifications or notes"
+              className={`${fieldClass(Boolean(fieldErrors.description))} resize-none`}
             />
-            {errors.description && (
-              <p className="mt-1 text-xs text-rose-400">{errors.description}</p>
+            {fieldErrors.description && (
+              <p className="mt-1 text-xs text-red-600">
+                {fieldErrors.description}
+              </p>
             )}
           </div>
 
-          {/* Category */}
           <div>
-            <label
-              htmlFor="product-category"
-              className="block text-xs font-medium text-slate-300 mb-1.5"
-            >
-              Category <span className="text-rose-400">*</span>
+            <label htmlFor="product-category" className="mb-1 block text-sm text-slate-700">
+              Category
             </label>
             <select
               id="product-category"
+              name="categoryId"
               value={categoryId}
-              onChange={(e) => {
-                setCategoryId(e.target.value);
-                if (errors.categoryId)
-                  setErrors((prev) => ({ ...prev, categoryId: undefined }));
+              onChange={(event) => {
+                setCategoryId(event.target.value);
+                clearField("categoryId");
               }}
-              className={`w-full rounded-lg border bg-[#0b0e14] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-1 ${
-                errors.categoryId
-                  ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500"
-                  : "border-slate-700 focus:border-blue-500 focus:ring-blue-500"
-              }`}
+              className={fieldClass(Boolean(fieldErrors.categoryId))}
+              disabled={categories.length === 0}
             >
               <option value="">Select a category</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
                 </option>
               ))}
             </select>
-            {errors.categoryId && (
-              <p className="mt-1 text-xs text-rose-400">{errors.categoryId}</p>
+            {categories.length === 0 ? (
+              <p className="mt-1 text-xs text-slate-500">
+                Add a category on the Categories page first.
+              </p>
+            ) : (
+              fieldErrors.categoryId && (
+                <p className="mt-1 text-xs text-red-600">
+                  {fieldErrors.categoryId}
+                </p>
+              )
             )}
           </div>
 
-          {/* Price & Quantity */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor="product-price"
-                className="block text-xs font-medium text-slate-300 mb-1.5"
-              >
-                Price (Rs.) <span className="text-rose-400">*</span>
+              <label htmlFor="product-price" className="mb-1 block text-sm text-slate-700">
+                Price (Rs.)
               </label>
               <input
                 id="product-price"
+                name="price"
                 type="number"
                 step="0.01"
                 min="0"
                 value={price}
-                onChange={(e) => {
-                  setPrice(e.target.value);
-                  if (errors.price)
-                    setErrors((prev) => ({ ...prev, price: undefined }));
+                onChange={(event) => {
+                  setPrice(event.target.value);
+                  clearField("price");
                 }}
-                placeholder="e.g., 15000"
-                className={`w-full rounded-lg border bg-[#0b0e14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 ${
-                  errors.price
-                    ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500"
-                    : "border-slate-700 focus:border-blue-500 focus:ring-blue-500"
-                }`}
+                placeholder="15000"
+                className={fieldClass(Boolean(fieldErrors.price))}
               />
-              {errors.price && (
-                <p className="mt-1 text-xs text-rose-400">{errors.price}</p>
+              {fieldErrors.price && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.price}</p>
               )}
             </div>
 
             <div>
-              <label
-                htmlFor="product-quantity"
-                className="block text-xs font-medium text-slate-300 mb-1.5"
-              >
-                Quantity <span className="text-rose-400">*</span>
+              <label htmlFor="product-quantity" className="mb-1 block text-sm text-slate-700">
+                Quantity
               </label>
               <input
                 id="product-quantity"
+                name="quantity"
                 type="number"
                 step="1"
                 min="0"
                 value={quantity}
-                onChange={(e) => {
-                  setQuantity(e.target.value);
-                  if (errors.quantity)
-                    setErrors((prev) => ({ ...prev, quantity: undefined }));
+                onChange={(event) => {
+                  setQuantity(event.target.value);
+                  clearField("quantity");
                 }}
-                placeholder="e.g., 12"
-                className={`w-full rounded-lg border bg-[#0b0e14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 ${
-                  errors.quantity
-                    ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500"
-                    : "border-slate-700 focus:border-blue-500 focus:ring-blue-500"
-                }`}
+                placeholder="12"
+                className={fieldClass(Boolean(fieldErrors.quantity))}
               />
-              {errors.quantity && (
-                <p className="mt-1 text-xs text-rose-400">{errors.quantity}</p>
+              {fieldErrors.quantity && (
+                <p className="mt-1 text-xs text-red-600">
+                  {fieldErrors.quantity}
+                </p>
               )}
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-3 border-t border-slate-800 pt-4 mt-5">
+          {serverError && (
+            <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {serverError}
+            </p>
+          )}
+
+          <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-700 px-4 py-2 text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors cursor-pointer"
+              className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+              disabled={pending}
+              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
             >
-              Save Product
+              {pending
+                ? "Saving..."
+                : isEditing
+                  ? "Save changes"
+                  : "Save product"}
             </button>
           </div>
         </form>

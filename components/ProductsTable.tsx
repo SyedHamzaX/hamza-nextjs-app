@@ -1,97 +1,110 @@
 "use client";
 
-import { Product } from "@/types/inventory";
-import { LOW_STOCK_THRESHOLD } from "@/data/sampleData";
-import { Trash2, Package, AlertTriangle } from "lucide-react";
+import { useState, useTransition } from "react";
+import { ProductWithCategory } from "@/types/inventory";
+import { LOW_STOCK_THRESHOLD } from "@/lib/inventory-data";
+import { AlertTriangle, Package, Pencil, Trash2 } from "lucide-react";
 
 interface ProductsTableProps {
-  products: Product[];
-  getCategoryName: (categoryId: string) => string;
-  onDelete: (id: string) => void;
+  products: ProductWithCategory[];
+  onEdit: (product: ProductWithCategory) => void;
+  onDelete: (id: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
-export function ProductsTable({
-  products,
-  getCategoryName,
-  onDelete,
-}: ProductsTableProps) {
+export function ProductsTable({ products, onEdit, onDelete }: ProductsTableProps) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+
   if (products.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#121722] p-12 text-center">
-        <Package className="mx-auto h-10 w-10 text-slate-600 mb-3" />
-        <p className="text-sm font-semibold text-slate-200">
-          No matching products found
-        </p>
-        <p className="mt-1 text-xs text-slate-400">
-          Try a different search term or add a new product using the button above.
+      <div className="rounded-lg border border-slate-200 bg-white p-12 text-center">
+        <Package className="mx-auto mb-3 h-9 w-9 text-slate-400" />
+        <p className="font-medium text-slate-800">No matching products found</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Try another search term or add a product above.
         </p>
       </div>
     );
   }
 
+  function handleDelete(id: string) {
+    setError("");
+    startTransition(async () => {
+      const result = await onDelete(id);
+      if (!result.ok) {
+        setError(result.error ?? "Could not delete the product.");
+      }
+    });
+  }
+
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#121722] shadow-sm">
+    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      {error && (
+        <p className="border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-800 bg-[#0d1119] text-xs uppercase tracking-wider text-slate-400">
+          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-6 py-3.5 font-semibold">Product Name</th>
-              <th className="px-6 py-3.5 font-semibold">Category</th>
-              <th className="px-6 py-3.5 font-semibold">Price</th>
-              <th className="px-6 py-3.5 font-semibold">Quantity</th>
-              <th className="px-6 py-3.5 font-semibold text-right">Actions</th>
+              <th className="px-6 py-3 font-medium">Product</th>
+              <th className="px-6 py-3 font-medium">Category</th>
+              <th className="px-6 py-3 font-medium">Price</th>
+              <th className="px-6 py-3 font-medium">Quantity</th>
+              <th className="px-6 py-3 text-right font-medium">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/80">
+          <tbody className="divide-y divide-slate-100">
             {products.map((product) => {
               const isLowStock = product.quantity <= LOW_STOCK_THRESHOLD;
 
               return (
-                <tr
-                  key={product.id}
-                  className="hover:bg-slate-800/30 transition-colors"
-                >
+                <tr key={product.id} className="hover:bg-slate-50">
                   <td className="px-6 py-4">
-                    <div className="font-semibold text-white">
-                      {product.name}
+                    <div className="font-medium text-slate-900">{product.name}</div>
+                    <div className="mt-0.5 max-w-md truncate text-xs text-slate-500">
+                      {product.description}
                     </div>
-                    {product.description && (
-                      <div className="mt-0.5 text-xs text-slate-400 line-clamp-1 max-w-md">
-                        {product.description}
-                      </div>
-                    )}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="inline-flex items-center rounded-md border border-slate-700 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-300">
-                      {getCategoryName(product.categoryId)}
-                    </span>
+                  <td className="whitespace-nowrap px-6 py-4 text-slate-600">
+                    {product.category.name}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap font-mono font-semibold text-white">
+                  <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
                     Rs. {product.price.toLocaleString()}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="whitespace-nowrap px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-medium text-slate-200">
-                        {product.quantity}
-                      </span>
+                      <span className="text-slate-700">{product.quantity}</span>
                       {isLowStock && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-400">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-700">
                           <AlertTriangle className="h-3 w-3" />
                           {product.quantity === 0 ? "Out" : "Low"}
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right">
-                    <button
-                      type="button"
-                      onClick={() => onDelete(product.id)}
-                      aria-label={`Delete ${product.name}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>Delete</span>
-                    </button>
+                  <td className="whitespace-nowrap px-6 py-4 text-right">
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(product)}
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(product.id)}
+                        disabled={pending}
+                        aria-label={`Delete ${product.name}`}
+                        className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-50 disabled:opacity-60"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               );
