@@ -50,24 +50,30 @@ const products = [
 ];
 
 async function main() {
-  if ((await prisma.category.count()) === 0) {
-    for (const name of categories) {
-      await prisma.category.create({ data: { name } });
-    }
+  const existingCategories = await prisma.category.count();
+  const existingProducts = await prisma.product.count();
+
+  if (existingCategories > 0 || existingProducts > 0) {
+    console.log(
+      `Seed skipped: database already has ${existingCategories} categories, ${existingProducts} products.`
+    );
+    return;
+  }
+
+  for (const name of categories) {
+    await prisma.category.create({ data: { name } });
   }
 
   const categoryRows = await prisma.category.findMany();
   const categoryIds = new Map(categoryRows.map((item) => [item.name, item.id]));
 
-  if ((await prisma.product.count()) === 0) {
-    const data = products.map(({ category, ...product }) => {
-      const categoryId = categoryIds.get(category);
-      if (!categoryId) throw new Error(`Missing seeded category: ${category}`);
-      return { ...product, categoryId };
-    });
+  const data = products.map(({ category, ...product }) => {
+    const categoryId = categoryIds.get(category);
+    if (!categoryId) throw new Error(`Missing seeded category: ${category}`);
+    return { ...product, categoryId };
+  });
 
-    await prisma.product.createMany({ data });
-  }
+  await prisma.product.createMany({ data });
 
   const [categoryCount, productCount] = await Promise.all([
     prisma.category.count(),

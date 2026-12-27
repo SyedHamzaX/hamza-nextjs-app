@@ -18,8 +18,8 @@ export default function HomePage() {
           Inventory Management System
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
-          Manage products and categories in SQLite through Prisma. Add, edit,
-          and delete inventory records, then see them after a page refresh.
+          Manage products and categories in PostgreSQL through Prisma. Add, edit,
+          and delete inventory records with persistent cloud storage.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -83,7 +83,7 @@ export default function HomePage() {
           </div>
           <h2 className="font-semibold text-slate-900">Categories</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-            Organize products with category records stored in SQLite.
+            Organize products with category records stored in PostgreSQL.
           </p>
           <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-slate-700">
             Manage categories <ArrowRight className="h-3.5 w-3.5" />

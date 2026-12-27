@@ -5,7 +5,7 @@ import { Navbar } from "@/components/Navbar";
 export const metadata: Metadata = {
   title: "Syed Hamza Hasan | Inventory Management System",
   description:
-    "Inventory Management System built with Next.js, Prisma, SQLite, and Tailwind CSS.",
+    "Inventory Management System built with Next.js, Prisma, PostgreSQL (Neon), and Tailwind CSS.",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
               </span>{" "}
               — Inventory Management System
             </p>
-            <p>Next.js · Prisma · SQLite · Tailwind CSS</p>
+            <p>Next.js · Prisma · PostgreSQL · Tailwind CSS</p>
           </div>
         </footer>
       </body>

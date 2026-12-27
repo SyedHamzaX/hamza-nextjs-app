@@ -26,15 +26,18 @@ async function hasCategoryWithName(
   name: string,
   excludeId?: string
 ): Promise<boolean> {
-  const rows = await prisma.$queryRaw<Array<{ id: string }>>`
-    SELECT "id" FROM "Category"
-    WHERE LOWER("name") = LOWER(${name})
-    LIMIT 1
-  `;
+  const existing = await prisma.category.findFirst({
+    where: {
+      name: {
+        equals: name,
+        mode: "insensitive",
+      },
+      ...(excludeId ? { NOT: { id: excludeId } } : {}),
+    },
+    select: { id: true },
+  });
 
-  if (rows.length === 0) return false;
-  if (excludeId && rows[0].id === excludeId) return false;
-  return true;
+  return existing !== null;
 }
 
 export async function createProductAction(
