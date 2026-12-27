@@ -31,14 +31,14 @@ export function Toast({ toast, onDismiss }: ToastProps) {
       aria-live="polite"
       className={`fixed right-4 bottom-4 z-50 flex max-w-sm items-center gap-2.5 rounded-lg border px-4 py-3 text-sm shadow-lg ${
         isSuccess
-          ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-          : "border-red-200 bg-red-50 text-red-900"
+          ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+          : "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
       }`}
     >
       {isSuccess ? (
-        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
       ) : (
-        <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+        <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
       )}
       <span className="flex-1">{toast.text}</span>
       <button

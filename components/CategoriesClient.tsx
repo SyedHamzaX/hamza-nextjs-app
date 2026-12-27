@@ -68,11 +68,11 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
 
   return (
     <>
-      <div className="mb-8 border-b border-slate-200 pb-6">
-        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
+      <div className="mb-8 border-b border-slate-200 pb-6 dark:border-slate-800">
+        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl dark:text-white">
           Categories
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Add, rename, and remove categories saved in the database.
         </p>
       </div>

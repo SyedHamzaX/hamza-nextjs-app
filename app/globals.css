@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f7f7f5;
   --foreground: #0f172a;
+}
+
+.dark {
+  --background: #0b0f17;
+  --foreground: #f1f5f9;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -16,6 +24,7 @@ html {
 
 body {
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 button,
@@ -28,4 +37,9 @@ textarea {
 ::selection {
   background: #dbeafe;
   color: #0f172a;
+}
+
+.dark ::selection {
+  background: #1e3a8a;
+  color: #f8fafc;
 }

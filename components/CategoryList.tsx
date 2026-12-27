@@ -26,10 +26,12 @@ export function CategoryList({
 
   if (categories.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-12 text-center">
-        <Tags className="mx-auto mb-3 h-9 w-9 text-slate-400" />
-        <p className="font-medium text-slate-800">No categories yet</p>
-        <p className="mt-1 text-sm text-slate-500">
+      <div className="rounded-lg border border-slate-200 bg-white p-12 text-center dark:border-slate-800 dark:bg-[#111827]">
+        <Tags className="mx-auto mb-3 h-9 w-9 text-slate-400 dark:text-slate-500" />
+        <p className="font-medium text-slate-800 dark:text-slate-100">
+          No categories yet
+        </p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Use the form to add your first category.
         </p>
       </div>
@@ -65,7 +67,7 @@ export function CategoryList({
         {error && (
           <p
             role="alert"
-            className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
           >
             {error}
           </p>
@@ -78,19 +80,21 @@ export function CategoryList({
             return (
               <div
                 key={category.id}
-                className={`rounded-lg border bg-white p-5 ${
-                  isEditing ? "border-slate-500" : "border-slate-200"
+                className={`rounded-lg border bg-white p-5 dark:bg-[#111827] ${
+                  isEditing
+                    ? "border-slate-500 dark:border-slate-400"
+                    : "border-slate-200 dark:border-slate-800"
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     <Tags className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="truncate font-semibold text-slate-900">
+                    <h3 className="truncate font-semibold text-slate-900 dark:text-white">
                       {category.name}
                     </h3>
-                    <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500">
+                    <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                       <Package className="h-3 w-3" />
                       {category.productCount}{" "}
                       {category.productCount === 1 ? "product" : "products"}
@@ -98,12 +102,12 @@ export function CategoryList({
                   </div>
                 </div>
 
-                <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-3">
+                <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => onEdit(category)}
                     disabled={isDeletingRow}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <Edit2 className="h-3.5 w-3.5" />
                     Edit
@@ -112,7 +116,7 @@ export function CategoryList({
                     type="button"
                     onClick={() => setConfirmTarget(category)}
                     disabled={isDeletingRow}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-50 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-50 disabled:opacity-60 dark:border-red-900/70 dark:text-red-300 dark:hover:bg-red-950/50"
                   >
                     {isDeletingRow ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

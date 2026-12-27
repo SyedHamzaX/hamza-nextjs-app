@@ -105,12 +105,12 @@ export function ProductsClient({
 
   return (
     <>
-      <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl dark:text-white">
             Products
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Search stock, add new items, edit details, and remove old entries.
           </p>
         </div>
@@ -118,14 +118,14 @@ export function ProductsClient({
         <button
           type="button"
           onClick={openAddForm}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
         >
           <Plus className="h-4 w-4" />
           Add product
         </button>
       </div>
 
-      <div className="mb-5 flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 md:flex-row md:items-center">
+      <div className="mb-5 flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 md:flex-row md:items-center dark:border-slate-800 dark:bg-[#111827]">
         <SearchBar
           value={searchQuery}
           onChange={setSearchQuery}
@@ -135,7 +135,7 @@ export function ProductsClient({
           value={selectedCategory}
           onChange={(event) => setSelectedCategory(event.target.value)}
           aria-label="Filter by category"
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 md:w-48"
+          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 md:w-48 dark:border-slate-700 dark:bg-[#0b0f17] dark:text-white dark:focus:border-slate-400"
         >
           <option value="all">All categories</option>
           {categories.map((category) => (
@@ -144,7 +144,7 @@ export function ProductsClient({
             </option>
           ))}
         </select>
-        <div className="flex shrink-0 items-center gap-3 px-1 text-sm text-slate-500">
+        <div className="flex shrink-0 items-center gap-3 px-1 text-sm text-slate-500 dark:text-slate-400">
           <span>
             Showing {filteredProducts.length} of {products.length}
           </span>
@@ -155,7 +155,7 @@ export function ProductsClient({
                 setSearchQuery("");
                 setSelectedCategory("all");
               }}
-              className="text-xs font-medium text-slate-700 underline hover:text-slate-900"
+              className="text-xs font-medium text-slate-700 underline hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
             >
               Reset
             </button>
