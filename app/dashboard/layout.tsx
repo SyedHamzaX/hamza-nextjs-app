@@ -24,7 +24,7 @@ export default function DashboardLayout({
           <p className="border-b border-slate-200 pb-3 text-sm font-semibold text-slate-900">
             Workspace
           </p>
-          <nav className="mt-3 flex gap-1 overflow-x-auto lg:flex-col">
+          <nav className="mt-3 flex flex-wrap gap-1.5 lg:flex-col lg:gap-1">
             {SIDEBAR_LINKS.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;
@@ -33,7 +33,7 @@ export default function DashboardLayout({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-sm ${
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm ${
                     isActive
                       ? "bg-slate-900 text-white"
                       : "text-slate-600 hover:bg-slate-100"

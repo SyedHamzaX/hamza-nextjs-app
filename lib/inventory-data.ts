@@ -43,27 +43,46 @@ function toProductWithCategory(row: {
 export async function getDashboardData(): Promise<{
   totalProducts: number;
   totalCategories: number;
+  totalStockQuantity: number;
   lowStockCount: number;
+  lowStockProducts: ProductWithCategory[];
   recentProducts: ProductWithCategory[];
 }> {
-  const [totalProducts, totalCategories, lowStockCount, recentRows] =
-    await Promise.all([
-      prisma.product.count(),
-      prisma.category.count(),
-      prisma.product.count({
-        where: { quantity: { lte: LOW_STOCK_THRESHOLD } },
-      }),
-      prisma.product.findMany({
-        include: { category: { select: { id: true, name: true } } },
-        orderBy: { createdAt: "desc" },
-        take: 5,
-      }),
-    ]);
+  const [
+    totalProducts,
+    totalCategories,
+    stockAggregate,
+    lowStockCount,
+    lowStockRows,
+    recentRows,
+  ] = await Promise.all([
+    prisma.product.count(),
+    prisma.category.count(),
+    prisma.product.aggregate({
+      _sum: { quantity: true },
+    }),
+    prisma.product.count({
+      where: { quantity: { lte: LOW_STOCK_THRESHOLD } },
+    }),
+    prisma.product.findMany({
+      where: { quantity: { lte: LOW_STOCK_THRESHOLD } },
+      include: { category: { select: { id: true, name: true } } },
+      orderBy: [{ quantity: "asc" }, { name: "asc" }],
+      take: 5,
+    }),
+    prisma.product.findMany({
+      include: { category: { select: { id: true, name: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+  ]);
 
   return {
     totalProducts,
     totalCategories,
+    totalStockQuantity: stockAggregate._sum.quantity ?? 0,
     lowStockCount,
+    lowStockProducts: lowStockRows.map(toProductWithCategory),
     recentProducts: recentRows.map(toProductWithCategory),
   };
 }

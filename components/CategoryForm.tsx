@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Category, CategoryFormValues } from "@/types/inventory";
 import { validateCategoryName } from "@/lib/validation";
-import { Plus, Save, X } from "lucide-react";
+import { Loader2, Plus, Save, X } from "lucide-react";
 
 interface CategoryFormProps {
   editingCategory: Category | null;
@@ -122,15 +122,20 @@ export function CategoryForm({
           disabled={saving}
           className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
         >
-          {editingCategory ? (
+          {saving ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Saving...
+            </>
+          ) : editingCategory ? (
             <>
               <Save className="h-4 w-4" />
-              {saving ? "Saving..." : "Save changes"}
+              Save changes
             </>
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              {saving ? "Saving..." : "Add category"}
+              Add category
             </>
           )}
         </button>

@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import {
+  ActionResult,
   Category,
   ProductFormValues,
   ProductWithCategory,
@@ -14,6 +15,7 @@ import {
 import { SearchBar } from "@/components/SearchBar";
 import { ProductsTable } from "@/components/ProductsTable";
 import { ProductForm } from "@/components/ProductForm";
+import { Toast, ToastMessage } from "@/components/Toast";
 import { Plus } from "lucide-react";
 
 interface ProductsClientProps {
@@ -26,23 +28,33 @@ export function ProductsClient({
   categories,
 }: ProductsClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const deferredQuery = useDeferredValue(searchQuery);
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] =
     useState<ProductWithCategory | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  function showToast(type: ToastMessage["type"], text: string) {
+    setToast({ id: Date.now(), type, text });
+  }
 
   const filteredProducts = useMemo(() => {
     const query = deferredQuery.trim().toLowerCase();
-    if (!query) return products;
 
     return products.filter((product) => {
+      if (selectedCategory !== "all" && product.categoryId !== selectedCategory) {
+        return false;
+      }
+      if (!query) return true;
+
       return (
         product.name.toLowerCase().includes(query) ||
         product.description.toLowerCase().includes(query) ||
         product.category.name.toLowerCase().includes(query)
       );
     });
-  }, [products, deferredQuery]);
+  }, [products, deferredQuery, selectedCategory]);
 
   function openAddForm() {
     setEditingProduct(null);
@@ -54,10 +66,42 @@ export function ProductsClient({
     setFormOpen(true);
   }
 
-  async function updateProduct(values: ProductFormValues) {
-    if (!editingProduct) return { ok: false, error: "No product selected." };
-    return updateProductAction(editingProduct.id, values);
+  async function handleCreateProduct(
+    values: ProductFormValues
+  ): Promise<ActionResult> {
+    const result = await createProductAction(values);
+    if (result.ok) {
+      showToast("success", `"${values.name.trim()}" added to inventory.`);
+    }
+    return result;
   }
+
+  async function handleUpdateProduct(
+    values: ProductFormValues
+  ): Promise<ActionResult> {
+    if (!editingProduct) return { ok: false, error: "No product selected." };
+    const result = await updateProductAction(editingProduct.id, values);
+    if (result.ok) {
+      showToast("success", `"${values.name.trim()}" updated successfully.`);
+    }
+    return result;
+  }
+
+  async function handleDeleteProduct(id: string): Promise<ActionResult> {
+    const targetName = products.find((item) => item.id === id)?.name;
+    const result = await deleteProductAction(id);
+    if (result.ok) {
+      showToast(
+        "success",
+        targetName ? `"${targetName}" deleted.` : "Product deleted."
+      );
+    } else {
+      showToast("error", result.error ?? "Could not delete the product.");
+    }
+    return result;
+  }
+
+  const hasFilters = Boolean(searchQuery.trim()) || selectedCategory !== "all";
 
   return (
     <>
@@ -81,21 +125,48 @@ export function ProductsClient({
         </button>
       </div>
 
-      <div className="mb-5 flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-5 flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 md:flex-row md:items-center">
         <SearchBar
           value={searchQuery}
           onChange={setSearchQuery}
           placeholder="Search by product, description, or category..."
         />
-        <span className="shrink-0 px-1 text-sm text-slate-500">
-          Showing {filteredProducts.length} of {products.length} products
-        </span>
+        <select
+          value={selectedCategory}
+          onChange={(event) => setSelectedCategory(event.target.value)}
+          aria-label="Filter by category"
+          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 md:w-48"
+        >
+          <option value="all">All categories</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+        <div className="flex shrink-0 items-center gap-3 px-1 text-sm text-slate-500">
+          <span>
+            Showing {filteredProducts.length} of {products.length}
+          </span>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedCategory("all");
+              }}
+              className="text-xs font-medium text-slate-700 underline hover:text-slate-900"
+            >
+              Reset
+            </button>
+          )}
+        </div>
       </div>
 
       <ProductsTable
         products={filteredProducts}
         onEdit={openEditForm}
-        onDelete={deleteProductAction}
+        onDelete={handleDeleteProduct}
       />
 
       {formOpen && (
@@ -103,10 +174,14 @@ export function ProductsClient({
           key={editingProduct?.id ?? "new"}
           categories={categories}
           product={editingProduct}
-          submitAction={editingProduct ? updateProduct : createProductAction}
+          submitAction={
+            editingProduct ? handleUpdateProduct : handleCreateProduct
+          }
           onClose={() => setFormOpen(false)}
         />
       )}
+
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
     </>
   );
 }

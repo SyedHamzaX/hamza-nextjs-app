@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
 import { Category, Product, ProductFormValues } from "@/types/inventory";
 import { ProductFieldErrors, validateProductInput } from "@/lib/validation";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 
 interface ProductFormProps {
   categories: Category[];
@@ -23,9 +24,7 @@ export function ProductForm({
 }: ProductFormProps) {
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
-  const [categoryId, setCategoryId] = useState(
-    product?.categoryId ?? categories[0]?.id ?? ""
-  );
+  const [categoryId, setCategoryId] = useState(product?.categoryId ?? "");
   const [price, setPrice] = useState(product?.price.toString() ?? "");
   const [quantity, setQuantity] = useState(product?.quantity.toString() ?? "");
   const [fieldErrors, setFieldErrors] = useState<ProductFieldErrors>({});
@@ -217,7 +216,13 @@ export function ProductForm({
             </select>
             {categories.length === 0 ? (
               <p className="mt-1 text-xs text-slate-500">
-                Add a category on the Categories page first.
+                <Link
+                  href="/categories"
+                  className="font-medium text-slate-800 underline hover:text-slate-900"
+                >
+                  Add a category
+                </Link>{" "}
+                first before creating a product.
               </p>
             ) : (
               fieldErrors.categoryId && (
@@ -324,8 +329,9 @@ export function ProductForm({
             <button
               type="submit"
               disabled={pending || categories.length === 0}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
             >
+              {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {pending
                 ? "Saving..."
                 : isEditing

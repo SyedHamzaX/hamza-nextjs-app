@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { ProductWithCategory } from "@/types/inventory";
 import { formatPrice, LOW_STOCK_THRESHOLD } from "@/lib/constants";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { AlertTriangle, Package, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2, Package, Pencil, Trash2 } from "lucide-react";
 
 interface ProductsTableProps {
   products: ProductWithCategory[];
@@ -119,7 +119,11 @@ export function ProductsTable({ products, onEdit, onDelete }: ProductsTableProps
                           aria-label={`Delete ${product.name}`}
                           className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-50 disabled:opacity-60"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          {isDeletingRow ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-3.5 w-3.5" />
+                          )}
                           {isDeletingRow ? "Deleting..." : "Delete"}
                         </button>
                       </div>

@@ -9,6 +9,7 @@ import {
 import { CategoryFormValues, CategoryWithCount } from "@/types/inventory";
 import { CategoryForm } from "@/components/CategoryForm";
 import { CategoryList } from "@/components/CategoryList";
+import { Toast, ToastMessage } from "@/components/Toast";
 
 interface CategoriesClientProps {
   categories: CategoryWithCount[];
@@ -17,6 +18,11 @@ interface CategoriesClientProps {
 export function CategoriesClient({ categories }: CategoriesClientProps) {
   const [editingCategory, setEditingCategory] =
     useState<CategoryWithCount | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  function showToast(type: ToastMessage["type"], text: string) {
+    setToast({ id: Date.now(), type, text });
+  }
 
   const existingNames = useMemo(
     () => categories.map((category) => category.name),
@@ -24,11 +30,20 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
   );
 
   async function handleSave(values: CategoryFormValues) {
+    const isEditing = Boolean(editingCategory);
     const result = editingCategory
       ? await updateCategoryAction(editingCategory.id, values.name)
       : await createCategoryAction(values.name);
 
-    if (result.ok) setEditingCategory(null);
+    if (result.ok) {
+      setEditingCategory(null);
+      showToast(
+        "success",
+        isEditing
+          ? `Category renamed to "${values.name}".`
+          : `Category "${values.name}" added.`
+      );
+    }
     return result;
   }
 
@@ -37,8 +52,18 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
   }
 
   async function handleDelete(id: string) {
-    if (editingCategory?.id === id) setEditingCategory(null);
-    return deleteCategoryAction(id);
+    const targetName = categories.find((item) => item.id === id)?.name;
+    const result = await deleteCategoryAction(id);
+    if (result.ok) {
+      if (editingCategory?.id === id) setEditingCategory(null);
+      showToast(
+        "success",
+        targetName ? `Category "${targetName}" deleted.` : "Category deleted."
+      );
+    } else {
+      showToast("error", result.error ?? "Could not delete the category.");
+    }
+    return result;
   }
 
   return (
@@ -72,6 +97,8 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
           />
         </div>
       </div>
+
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
     </>
   );
 }
