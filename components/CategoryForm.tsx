@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Category, CategoryFormValues } from "@/types/inventory";
+import { validateCategoryName } from "@/lib/validation";
 import { Plus, Save, X } from "lucide-react";
 
 interface CategoryFormProps {
@@ -26,13 +27,13 @@ export function CategoryForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trimmedName = name.trim();
-
-    if (trimmedName.length < 2) {
-      setError("Category name must be at least 2 characters.");
+    const validationError = validateCategoryName(name);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
+    const trimmedName = name.trim();
     const duplicate = existingNames.some(
       (existing) =>
         existing.toLowerCase() === trimmedName.toLowerCase() &&
@@ -82,14 +83,21 @@ export function CategoryForm({
       </div>
 
       {error && (
-        <p className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          id="category-name-error"
+          role="alert"
+          className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {error}
         </p>
       )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label htmlFor="category-name" className="mb-1 block text-sm text-slate-700">
+          <label
+            htmlFor="category-name"
+            className="mb-1 block text-sm text-slate-700"
+          >
             Category name
           </label>
           <input
@@ -100,8 +108,12 @@ export function CategoryForm({
               setName(event.target.value);
               if (error) setError("");
             }}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "category-name-error" : undefined}
             placeholder="e.g. Peripherals"
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-500"
+            className={`w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-500 ${
+              error ? "border-red-500" : "border-slate-300"
+            }`}
           />
         </div>
 

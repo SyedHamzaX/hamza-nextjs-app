@@ -6,19 +6,15 @@ import {
   deleteCategoryAction,
   updateCategoryAction,
 } from "@/app/actions/inventory";
-import {
-  Category,
-  CategoryFormValues,
-  CategoryWithCount,
-} from "@/types/inventory";
+import { CategoryFormValues, CategoryWithCount } from "@/types/inventory";
 import { CategoryForm } from "@/components/CategoryForm";
 import { CategoryList } from "@/components/CategoryList";
 
-interface CategoriesPageProps {
+interface CategoriesClientProps {
   categories: CategoryWithCount[];
 }
 
-export function CategoriesClient({ categories }: CategoriesPageProps) {
+export function CategoriesClient({ categories }: CategoriesClientProps) {
   const [editingCategory, setEditingCategory] =
     useState<CategoryWithCount | null>(null);
 
@@ -46,7 +42,7 @@ export function CategoriesClient({ categories }: CategoriesPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <>
       <div className="mb-8 border-b border-slate-200 pb-6">
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
           Categories
@@ -60,7 +56,7 @@ export function CategoriesClient({ categories }: CategoriesPageProps) {
         <div className="lg:col-span-4">
           <CategoryForm
             key={editingCategory?.id ?? "new"}
-            editingCategory={editingCategory as Category | null}
+            editingCategory={editingCategory}
             existingNames={existingNames}
             onSave={handleSave}
             onCancelEdit={() => setEditingCategory(null)}
@@ -76,6 +72,6 @@ export function CategoriesClient({ categories }: CategoriesPageProps) {
           />
         </div>
       </div>
-    </div>
+    </>
   );
 }

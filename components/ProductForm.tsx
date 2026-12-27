@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Category, Product, ProductFormValues } from "@/types/inventory";
+import { ProductFieldErrors, validateProductInput } from "@/lib/validation";
 import { X } from "lucide-react";
 
 interface ProductFormProps {
@@ -12,18 +13,6 @@ interface ProductFormProps {
     error?: string;
   }>;
   onClose: () => void;
-}
-
-interface FieldErrors {
-  name?: string;
-  description?: string;
-  categoryId?: string;
-  price?: string;
-  quantity?: string;
-}
-
-function initialErrors(): FieldErrors {
-  return {};
 }
 
 export function ProductForm({
@@ -39,39 +28,22 @@ export function ProductForm({
   );
   const [price, setPrice] = useState(product?.price.toString() ?? "");
   const [quantity, setQuantity] = useState(product?.quantity.toString() ?? "");
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>(initialErrors);
+  const [fieldErrors, setFieldErrors] = useState<ProductFieldErrors>({});
 
   async function handleSubmit(
     _previous: string,
     formData: FormData
   ): Promise<string> {
-    const values: ProductFormValues = {
+    const { values, errors } = validateProductInput({
       name: String(formData.get("name") ?? ""),
       description: String(formData.get("description") ?? ""),
       categoryId: String(formData.get("categoryId") ?? ""),
-      price: Number(formData.get("price")),
-      quantity: Number(formData.get("quantity")),
-    };
+      price: String(formData.get("price") ?? ""),
+      quantity: String(formData.get("quantity") ?? ""),
+    });
 
-    const nextErrors: FieldErrors = {};
-    if (values.name.trim().length < 2) {
-      nextErrors.name = "Use at least 2 characters.";
-    }
-    if (!values.description.trim()) {
-      nextErrors.description = "Description is required.";
-    }
-    if (!values.categoryId) {
-      nextErrors.categoryId = "Choose a category.";
-    }
-    if (!Number.isFinite(values.price) || values.price <= 0) {
-      nextErrors.price = "Enter a price above 0.";
-    }
-    if (!Number.isInteger(values.quantity) || values.quantity < 0) {
-      nextErrors.quantity = "Enter a whole number of 0 or more.";
-    }
-
-    setFieldErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
+    setFieldErrors(errors);
+    if (!values) {
       return "Check the highlighted fields.";
     }
 
@@ -84,15 +56,23 @@ export function ProductForm({
     return "";
   }
 
-  const [serverError, formAction, pending] = useActionState(
-    handleSubmit,
-    ""
-  );
+  const [serverError, formAction, pending] = useActionState(handleSubmit, "");
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !pending) {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose, pending]);
 
   const isEditing = Boolean(product);
   const titleId = isEditing ? "edit-product-title" : "add-product-title";
 
-  function clearField(field: keyof FieldErrors) {
+  function clearField(field: keyof ProductFieldErrors) {
     if (fieldErrors[field]) {
       setFieldErrors((previous) => ({ ...previous, [field]: undefined }));
     }
@@ -104,7 +84,14 @@ export function ProductForm({
     }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !pending) {
+          onClose();
+        }
+      }}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -125,8 +112,9 @@ export function ProductForm({
           <button
             type="button"
             onClick={onClose}
+            disabled={pending}
             aria-label="Close dialog"
-            className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -134,7 +122,10 @@ export function ProductForm({
 
         <form action={formAction} noValidate className="space-y-4">
           <div>
-            <label htmlFor="product-name" className="mb-1 block text-sm text-slate-700">
+            <label
+              htmlFor="product-name"
+              className="mb-1 block text-sm text-slate-700"
+            >
               Product name
             </label>
             <input
@@ -146,16 +137,25 @@ export function ProductForm({
                 setName(event.target.value);
                 clearField("name");
               }}
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={
+                fieldErrors.name ? "product-name-error" : undefined
+              }
               placeholder="e.g. Dell UltraSharp 27 Monitor"
               className={fieldClass(Boolean(fieldErrors.name))}
             />
             {fieldErrors.name && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>
+              <p id="product-name-error" className="mt-1 text-xs text-red-600">
+                {fieldErrors.name}
+              </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="product-description" className="mb-1 block text-sm text-slate-700">
+            <label
+              htmlFor="product-description"
+              className="mb-1 block text-sm text-slate-700"
+            >
               Description
             </label>
             <textarea
@@ -167,18 +167,30 @@ export function ProductForm({
                 setDescription(event.target.value);
                 clearField("description");
               }}
+              aria-invalid={Boolean(fieldErrors.description)}
+              aria-describedby={
+                fieldErrors.description
+                  ? "product-description-error"
+                  : undefined
+              }
               placeholder="Short specifications or notes"
               className={`${fieldClass(Boolean(fieldErrors.description))} resize-none`}
             />
             {fieldErrors.description && (
-              <p className="mt-1 text-xs text-red-600">
+              <p
+                id="product-description-error"
+                className="mt-1 text-xs text-red-600"
+              >
                 {fieldErrors.description}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="product-category" className="mb-1 block text-sm text-slate-700">
+            <label
+              htmlFor="product-category"
+              className="mb-1 block text-sm text-slate-700"
+            >
               Category
             </label>
             <select
@@ -189,6 +201,10 @@ export function ProductForm({
                 setCategoryId(event.target.value);
                 clearField("categoryId");
               }}
+              aria-invalid={Boolean(fieldErrors.categoryId)}
+              aria-describedby={
+                fieldErrors.categoryId ? "product-category-error" : undefined
+              }
               className={fieldClass(Boolean(fieldErrors.categoryId))}
               disabled={categories.length === 0}
             >
@@ -205,7 +221,10 @@ export function ProductForm({
               </p>
             ) : (
               fieldErrors.categoryId && (
-                <p className="mt-1 text-xs text-red-600">
+                <p
+                  id="product-category-error"
+                  className="mt-1 text-xs text-red-600"
+                >
                   {fieldErrors.categoryId}
                 </p>
               )
@@ -214,7 +233,10 @@ export function ProductForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="product-price" className="mb-1 block text-sm text-slate-700">
+              <label
+                htmlFor="product-price"
+                className="mb-1 block text-sm text-slate-700"
+              >
                 Price (Rs.)
               </label>
               <input
@@ -228,16 +250,28 @@ export function ProductForm({
                   setPrice(event.target.value);
                   clearField("price");
                 }}
+                aria-invalid={Boolean(fieldErrors.price)}
+                aria-describedby={
+                  fieldErrors.price ? "product-price-error" : undefined
+                }
                 placeholder="15000"
                 className={fieldClass(Boolean(fieldErrors.price))}
               />
               {fieldErrors.price && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.price}</p>
+                <p
+                  id="product-price-error"
+                  className="mt-1 text-xs text-red-600"
+                >
+                  {fieldErrors.price}
+                </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="product-quantity" className="mb-1 block text-sm text-slate-700">
+              <label
+                htmlFor="product-quantity"
+                className="mb-1 block text-sm text-slate-700"
+              >
                 Quantity
               </label>
               <input
@@ -251,11 +285,18 @@ export function ProductForm({
                   setQuantity(event.target.value);
                   clearField("quantity");
                 }}
+                aria-invalid={Boolean(fieldErrors.quantity)}
+                aria-describedby={
+                  fieldErrors.quantity ? "product-quantity-error" : undefined
+                }
                 placeholder="12"
                 className={fieldClass(Boolean(fieldErrors.quantity))}
               />
               {fieldErrors.quantity && (
-                <p className="mt-1 text-xs text-red-600">
+                <p
+                  id="product-quantity-error"
+                  className="mt-1 text-xs text-red-600"
+                >
                   {fieldErrors.quantity}
                 </p>
               )}
@@ -263,7 +304,10 @@ export function ProductForm({
           </div>
 
           {serverError && (
-            <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p
+              role="alert"
+              className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            >
               {serverError}
             </p>
           )}
@@ -272,13 +316,14 @@ export function ProductForm({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
+              disabled={pending}
+              className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-60"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={pending}
+              disabled={pending || categories.length === 0}
               className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
             >
               {pending

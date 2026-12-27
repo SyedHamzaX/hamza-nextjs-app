@@ -3,45 +3,44 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import {
+  validateCategoryName,
+  validateProductValues,
+} from "@/lib/validation";
 import { ActionResult, Category, ProductFormValues } from "@/types/inventory";
 
 function revalidateInventory() {
-  revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/products");
   revalidatePath("/categories");
 }
 
-function validateProduct(values: ProductFormValues): string | null {
-  const name = values.name?.trim() ?? "";
-  const description = values.description?.trim() ?? "";
-  const categoryId = values.categoryId?.trim() ?? "";
-
-  if (name.length < 2) return "Product name must be at least 2 characters.";
-  if (!description) return "Description is required.";
-  if (!categoryId) return "Choose a category.";
-  if (!Number.isFinite(values.price) || values.price <= 0) {
-    return "Price must be greater than 0.";
+function getPrismaErrorCode(caught: unknown): string | null {
+  if (caught instanceof Prisma.PrismaClientKnownRequestError) {
+    return caught.code;
   }
-  if (!Number.isInteger(values.quantity) || values.quantity < 0) {
-    return "Quantity must be a whole number of 0 or more.";
-  }
-
   return null;
 }
 
-function validateCategoryName(name: string): string | null {
-  const trimmed = name?.trim() ?? "";
-  if (trimmed.length < 2) {
-    return "Category name must be at least 2 characters.";
-  }
-  return null;
+async function hasCategoryWithName(
+  name: string,
+  excludeId?: string
+): Promise<boolean> {
+  const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "Category"
+    WHERE LOWER("name") = LOWER(${name})
+    LIMIT 1
+  `;
+
+  if (rows.length === 0) return false;
+  if (excludeId && rows[0].id === excludeId) return false;
+  return true;
 }
 
 export async function createProductAction(
   values: ProductFormValues
 ): Promise<ActionResult> {
-  const error = validateProduct(values);
+  const error = validateProductValues(values);
   if (error) return { ok: false, error };
 
   try {
@@ -49,18 +48,15 @@ export async function createProductAction(
       data: {
         name: values.name.trim(),
         description: values.description.trim(),
-        categoryId: values.categoryId,
-        price: values.price,
+        categoryId: values.categoryId.trim(),
+        price: Math.round(values.price * 100) / 100,
         quantity: values.quantity,
       },
     });
     revalidateInventory();
     return { ok: true };
   } catch (caught) {
-    if (
-      caught instanceof Prisma.PrismaClientKnownRequestError &&
-      caught.code === "P2003"
-    ) {
+    if (getPrismaErrorCode(caught) === "P2003") {
       return {
         ok: false,
         error: "That category no longer exists. Refresh and try again.",
@@ -75,32 +71,37 @@ export async function updateProductAction(
   id: string,
   values: ProductFormValues
 ): Promise<ActionResult> {
-  if (!id) return { ok: false, error: "Missing product id." };
+  const productId = id?.trim() ?? "";
+  if (!productId) return { ok: false, error: "Missing product id." };
 
-  const error = validateProduct(values);
+  const error = validateProductValues(values);
   if (error) return { ok: false, error };
 
   try {
     await prisma.product.update({
-      where: { id },
+      where: { id: productId },
       data: {
         name: values.name.trim(),
         description: values.description.trim(),
-        categoryId: values.categoryId,
-        price: values.price,
+        categoryId: values.categoryId.trim(),
+        price: Math.round(values.price * 100) / 100,
         quantity: values.quantity,
       },
     });
     revalidateInventory();
     return { ok: true };
   } catch (caught) {
-    if (
-      caught instanceof Prisma.PrismaClientKnownRequestError &&
-      caught.code === "P2025"
-    ) {
+    const code = getPrismaErrorCode(caught);
+    if (code === "P2025") {
       return {
         ok: false,
         error: "That product no longer exists. Refresh and try again.",
+      };
+    }
+    if (code === "P2003") {
+      return {
+        ok: false,
+        error: "That category no longer exists. Refresh and try again.",
       };
     }
     console.error("Failed to update product:", caught);
@@ -112,17 +113,16 @@ export async function updateProductAction(
 }
 
 export async function deleteProductAction(id: string): Promise<ActionResult> {
-  if (!id) return { ok: false, error: "Missing product id." };
+  const productId = id?.trim() ?? "";
+  if (!productId) return { ok: false, error: "Missing product id." };
 
   try {
-    await prisma.product.delete({ where: { id } });
+    await prisma.product.delete({ where: { id: productId } });
     revalidateInventory();
     return { ok: true };
   } catch (caught) {
-    if (
-      caught instanceof Prisma.PrismaClientKnownRequestError &&
-      caught.code === "P2025"
-    ) {
+    if (getPrismaErrorCode(caught) === "P2025") {
+      revalidateInventory();
       return { ok: true };
     }
     console.error("Failed to delete product:", caught);
@@ -142,6 +142,10 @@ export async function createCategoryAction(
   const trimmed = name.trim();
 
   try {
+    if (await hasCategoryWithName(trimmed)) {
+      return { ok: false, error: "A category with that name already exists." };
+    }
+
     const category = await prisma.category.create({ data: { name: trimmed } });
     revalidateInventory();
     return {
@@ -153,10 +157,7 @@ export async function createCategoryAction(
       },
     };
   } catch (caught) {
-    if (
-      caught instanceof Prisma.PrismaClientKnownRequestError &&
-      caught.code === "P2002"
-    ) {
+    if (getPrismaErrorCode(caught) === "P2002") {
       return { ok: false, error: "A category with that name already exists." };
     }
     console.error("Failed to create category:", caught);
@@ -168,32 +169,38 @@ export async function updateCategoryAction(
   id: string,
   name: string
 ): Promise<ActionResult> {
-  if (!id) return { ok: false, error: "Missing category id." };
+  const categoryId = id?.trim() ?? "";
+  if (!categoryId) return { ok: false, error: "Missing category id." };
 
   const error = validateCategoryName(name);
   if (error) return { ok: false, error };
 
+  const trimmed = name.trim();
+
   try {
+    if (await hasCategoryWithName(trimmed, categoryId)) {
+      return { ok: false, error: "A category with that name already exists." };
+    }
+
     await prisma.category.update({
-      where: { id },
-      data: { name: name.trim() },
+      where: { id: categoryId },
+      data: { name: trimmed },
     });
     revalidateInventory();
     return { ok: true };
   } catch (caught) {
-    if (caught instanceof Prisma.PrismaClientKnownRequestError) {
-      if (caught.code === "P2002") {
-        return {
-          ok: false,
-          error: "A category with that name already exists.",
-        };
-      }
-      if (caught.code === "P2025") {
-        return {
-          ok: false,
-          error: "That category no longer exists. Refresh and try again.",
-        };
-      }
+    const code = getPrismaErrorCode(caught);
+    if (code === "P2002") {
+      return {
+        ok: false,
+        error: "A category with that name already exists.",
+      };
+    }
+    if (code === "P2025") {
+      return {
+        ok: false,
+        error: "That category no longer exists. Refresh and try again.",
+      };
     }
     console.error("Failed to update category:", caught);
     return {
@@ -206,17 +213,16 @@ export async function updateCategoryAction(
 export async function deleteCategoryAction(
   id: string
 ): Promise<ActionResult> {
-  if (!id) return { ok: false, error: "Missing category id." };
+  const categoryId = id?.trim() ?? "";
+  if (!categoryId) return { ok: false, error: "Missing category id." };
 
   try {
-    await prisma.category.delete({ where: { id } });
+    await prisma.category.delete({ where: { id: categoryId } });
     revalidateInventory();
     return { ok: true };
   } catch (caught) {
-    if (
-      caught instanceof Prisma.PrismaClientKnownRequestError &&
-      caught.code === "P2025"
-    ) {
+    if (getPrismaErrorCode(caught) === "P2025") {
+      revalidateInventory();
       return { ok: true };
     }
     console.error("Failed to delete category:", caught);

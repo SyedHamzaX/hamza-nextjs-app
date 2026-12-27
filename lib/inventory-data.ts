@@ -1,11 +1,10 @@
 import { prisma } from "@/lib/db";
+import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
 import {
   Category,
   CategoryWithCount,
   ProductWithCategory,
 } from "@/types/inventory";
-
-export const LOW_STOCK_THRESHOLD = 5;
 
 function toCategory(row: {
   id: string;
@@ -19,22 +18,63 @@ function toCategory(row: {
   };
 }
 
+function toProductWithCategory(row: {
+  id: string;
+  name: string;
+  description: string;
+  categoryId: string;
+  price: number;
+  quantity: number;
+  createdAt: Date;
+  category: { id: string; name: string };
+}): ProductWithCategory {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    categoryId: row.categoryId,
+    price: row.price,
+    quantity: row.quantity,
+    createdAt: row.createdAt.toISOString(),
+    category: row.category,
+  };
+}
+
+export async function getDashboardData(): Promise<{
+  totalProducts: number;
+  totalCategories: number;
+  lowStockCount: number;
+  recentProducts: ProductWithCategory[];
+}> {
+  const [totalProducts, totalCategories, lowStockCount, recentRows] =
+    await Promise.all([
+      prisma.product.count(),
+      prisma.category.count(),
+      prisma.product.count({
+        where: { quantity: { lte: LOW_STOCK_THRESHOLD } },
+      }),
+      prisma.product.findMany({
+        include: { category: { select: { id: true, name: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+    ]);
+
+  return {
+    totalProducts,
+    totalCategories,
+    lowStockCount,
+    recentProducts: recentRows.map(toProductWithCategory),
+  };
+}
+
 export async function getProducts(): Promise<ProductWithCategory[]> {
   const products = await prisma.product.findMany({
     include: { category: { select: { id: true, name: true } } },
     orderBy: { createdAt: "desc" },
   });
 
-  return products.map((product) => ({
-    id: product.id,
-    name: product.name,
-    description: product.description,
-    categoryId: product.categoryId,
-    price: product.price,
-    quantity: product.quantity,
-    createdAt: product.createdAt.toISOString(),
-    category: product.category,
-  }));
+  return products.map(toProductWithCategory);
 }
 
 export async function getCategories(): Promise<Category[]> {

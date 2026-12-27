@@ -1,9 +1,6 @@
 import Link from "next/link";
-import {
-  getCategoriesWithCounts,
-  getProducts,
-  LOW_STOCK_THRESHOLD,
-} from "@/lib/inventory-data";
+import { getDashboardData } from "@/lib/inventory-data";
+import { formatPrice, LOW_STOCK_THRESHOLD } from "@/lib/constants";
 import { SummaryCard } from "@/components/SummaryCard";
 import {
   AlertTriangle,
@@ -13,16 +10,11 @@ import {
   Tags,
 } from "lucide-react";
 
-export default async function DashboardPage() {
-  const [products, categories] = await Promise.all([
-    getProducts(),
-    getCategoriesWithCounts(),
-  ]);
+export const dynamic = "force-dynamic";
 
-  const lowStockCount = products.filter(
-    (product) => product.quantity <= LOW_STOCK_THRESHOLD
-  ).length;
-  const recentProducts = products.slice(0, 5);
+export default async function DashboardPage() {
+  const { totalProducts, totalCategories, lowStockCount, recentProducts } =
+    await getDashboardData();
 
   return (
     <div className="space-y-6">
@@ -48,13 +40,13 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           title="Total products"
-          value={products.length}
+          value={totalProducts}
           subtitle="Saved in the database"
           icon={Package}
         />
         <SummaryCard
           title="Categories"
-          value={categories.length}
+          value={totalCategories}
           subtitle="Product classifications"
           icon={Tags}
         />
@@ -95,7 +87,7 @@ export default async function DashboardPage() {
               return (
                 <div
                   key={product.id}
-                  className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between hover:bg-slate-50"
+                  className="flex flex-col gap-3 px-6 py-4 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -115,7 +107,7 @@ export default async function DashboardPage() {
                     <div className="text-left sm:text-right">
                       <span className="block text-xs text-slate-500">Price</span>
                       <span className="text-sm font-medium text-slate-900">
-                        Rs. {product.price.toLocaleString()}
+                        {formatPrice(product.price)}
                       </span>
                     </div>
                     <div className="min-w-[70px] text-left sm:text-right">

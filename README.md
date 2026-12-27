@@ -6,20 +6,25 @@ A Next.js inventory app backed by SQLite through Prisma. Products and categories
 
 ```bash
 npm install
-npx prisma migrate dev --name init
+cp .env.example .env
+npx prisma migrate dev
+npm run db:seed
 npm run dev
 ```
 
 Open http://localhost:3000.
 
-Add a category on the Categories page first, then add products on the Products page. You can edit and delete records from both pages. Changes stay in `prisma/dev.db` after a refresh.
+Add categories on the Categories page, then add, edit, search, and delete products on the Products page. Changes persist in `prisma/dev.db` across page refreshes.
 
 ## Database
 
-- `prisma/schema.prisma` defines `Category` and `Product`.
-- A product has one category; a category can have many products.
-- `prisma/migrations/` contains the SQLite migration.
+- `prisma/schema.prisma` defines `Category` and `Product` using `DATABASE_URL`.
+- A product belongs to one category; a category can have many products (`onDelete: Cascade`).
+- `Product` is indexed on `categoryId`, `createdAt`, and `quantity` for faster filtering and dashboard counts.
+- `prisma/migrations/` contains the SQLite migrations.
+- `prisma/seed.mjs` is idempotent and populates starter categories and products when the database is empty.
 - Server-side reads live in `lib/inventory-data.ts`.
+- Shared constants and validation rules live in `lib/constants.ts` and `lib/validation.ts`.
 - Mutations live in `app/actions/inventory.ts` and validate input before writing.
 
-The local SQLite database is ignored by Git. Migration files and the Prisma schema are committed; no database files or secrets should be uploaded.
+The local SQLite database (`prisma/dev.db`) and `.env` are ignored by Git. Only `.env.example`, migration files, the seed script, and the Prisma schema are committed.

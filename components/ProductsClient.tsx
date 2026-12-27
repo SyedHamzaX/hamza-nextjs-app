@@ -1,7 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Category, ProductWithCategory, ProductFormValues } from "@/types/inventory";
+import { useDeferredValue, useMemo, useState } from "react";
+import {
+  Category,
+  ProductFormValues,
+  ProductWithCategory,
+} from "@/types/inventory";
 import {
   createProductAction,
   deleteProductAction,
@@ -12,7 +16,7 @@ import { ProductsTable } from "@/components/ProductsTable";
 import { ProductForm } from "@/components/ProductForm";
 import { Plus } from "lucide-react";
 
-interface ProductsPageProps {
+interface ProductsClientProps {
   products: ProductWithCategory[];
   categories: Category[];
 }
@@ -20,31 +24,25 @@ interface ProductsPageProps {
 export function ProductsClient({
   products,
   categories,
-}: ProductsPageProps) {
+}: ProductsClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredQuery = useDeferredValue(searchQuery);
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] =
     useState<ProductWithCategory | null>(null);
 
-  const categoryNames = useMemo(() => {
-    const names: Record<string, string> = {};
-    for (const category of categories) names[category.id] = category.name;
-    return names;
-  }, [categories]);
-
   const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = deferredQuery.trim().toLowerCase();
     if (!query) return products;
 
     return products.filter((product) => {
-      const categoryName = (categoryNames[product.categoryId] ?? "").toLowerCase();
       return (
         product.name.toLowerCase().includes(query) ||
         product.description.toLowerCase().includes(query) ||
-        categoryName.includes(query)
+        product.category.name.toLowerCase().includes(query)
       );
     });
-  }, [products, searchQuery, categoryNames]);
+  }, [products, deferredQuery]);
 
   function openAddForm() {
     setEditingProduct(null);
@@ -62,7 +60,7 @@ export function ProductsClient({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <>
       <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
@@ -102,12 +100,13 @@ export function ProductsClient({
 
       {formOpen && (
         <ProductForm
+          key={editingProduct?.id ?? "new"}
           categories={categories}
           product={editingProduct}
           submitAction={editingProduct ? updateProduct : createProductAction}
           onClose={() => setFormOpen(false)}
         />
       )}
-    </div>
+    </>
   );
 }
